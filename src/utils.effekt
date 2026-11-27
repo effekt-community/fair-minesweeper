@@ -175,10 +175,10 @@ val gameOverMessage = """
 
 record LengthMismatch()
 
-def leftPadE(s: String, desiredLength: Int, padding: Char): String / Exception[LengthMismatch] = {
+def leftPadE(s: String, desiredLength: Int, padding: Char): String / throw[LengthMismatch] = {
   val actualLength = s.length
   if (actualLength > desiredLength) {
-    do raise(LengthMismatch(), "Given string is longer than desired length!")
+    do throw(LengthMismatch())
   }
 
   val prefix: String = string::collect {
