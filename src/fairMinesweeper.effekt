@@ -210,24 +210,24 @@ def processUserInput(userInputs: List[String], boardSize: Int): Command/{invalid
 
 // Asks the user for the coordinates of the first move, ensuring it is a valid position
 // For the first move, only uncovering is possible/makes sense, therefore we only need a position from the user
-def getFirstMove(boardSize: Int): Pos/{invalidInput} = {
-  var firstMove = Pos(-1, -1) // TODO possible to use Option instead?
-  
-  while (firstMove.r == -1 && firstMove.c == -1) {
+def getFirstMove(boardSize: Int): Pos/{invalidInput} =
+  returning::loop {
     println("To uncover the first cell, enter the number of the row (0 to " ++ show(boardSize - 1) ++ "):")
-    with console
-    val rowInput = do readLine()
-    println("Now enter the number of the column (0 to " ++ show(boardSize - 1) ++ "):")
-    val colInput = do readLine()
-    
+    val (rowInput, colInput) = console {
+      val rowInput = do readLine()
+      println("Now enter the number of the column (0 to " ++ show(boardSize - 1) ++ "):")
+      val colInput = do readLine()
+      (rowInput, colInput)
+    }
+
     // Attempt to parse inputs to integers
-    attempt { 
+    attempt {
       val row = rowInput.toInt
       val col = colInput.toInt
       val potentialMove = Pos(row, col)
 
       if (isValidIndex(boardSize, potentialMove)) {
-        firstMove = potentialMove // Valid move detected
+        do throw(potentialMove) // Valid move detected
       } else {
         println("Invalid coordinates: (" ++ show(row) ++ "," ++ show(col) ++ " are out of bounds. Please try again.")
       }
@@ -235,8 +235,6 @@ def getFirstMove(boardSize: Int): Pos/{invalidInput} = {
       do invalidInput("Invalid input: Both row and column must be integers. Received: row = " ++ show(rowInput) ++ ", col = " ++ show(colInput) ++ ". Please try again.")
     }
   }
-  firstMove
-}
 
 // Main function to play the Fair Minesweeper game.
 // - manages the overall game loop, including initializing the game,
